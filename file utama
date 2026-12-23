@@ -1,0 +1,835 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>BINUS Sports Booking</title>
+<meta name="claude:search" content="Prototipe website pemesanan fasilitas olahraga kampus dengan slot satu jam dari 06.00 sampai 19.00. Mahasiswa, dosen, dan staf memilih lapangan dan tanggal, memesan, check-in, mengubah atau membatalkan booking. Booking yang tidak check-in kedaluwarsa. Admin mengelola fasilitas, persetujuan opsional, catatan booking, dan laporan; facility manager melihat laporan. Tampilan biru tua dan oranye, mirip aplikasi reservasi lapangan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* Layout: navy header band, tab bar, then a working surface. User books on a slot grid; admin works in tables and cards. */
+  --bg:#f2f5f9;--surface:#ffffff;--ink:#14233a;--muted:#56667c;--line:#d6dde8;
+  --accent:#c8461a;--accent-ink:#ffffff;--accent-soft:#fbe8df;
+  --navy:#12304f;--navy-soft:#e1eaf4;
+  --ok:#1d7448;--ok-soft:#e0f1e7;--warn:#8a5700;--warn-soft:#fcefd0;--bad:#b3261e;--bad-soft:#fbe3e0;
+  --stripe:#e8ecf2;--on-navy:#ffffff;--head-bg:#12304f;--head-ink:#ffffff;--head-muted:#a9bdd3;
+  --shadow:0 1px 2px rgba(18,48,79,.08),0 6px 18px rgba(18,48,79,.06);
+  --f-display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1520;--surface:#152131;--ink:#e7edf5;--muted:#93a3b8;--line:#263549;
+  --accent:#f0733d;--accent-ink:#1c0e06;--accent-soft:#3a2417;
+  --navy:#8db8ea;--navy-soft:#1b3250;
+  --ok:#5ccb8d;--ok-soft:#12301f;--warn:#f0b84a;--warn-soft:#35290b;--bad:#ff938a;--bad-soft:#3a1a18;
+  --stripe:#1b293b;--on-navy:#0a1b2e;--head-bg:#0a1b2e;--head-ink:#f3f7fc;--head-muted:#8fa5bf;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1520;--surface:#152131;--ink:#e7edf5;--muted:#93a3b8;--line:#263549;
+  --accent:#f0733d;--accent-ink:#1c0e06;--accent-soft:#3a2417;
+  --navy:#8db8ea;--navy-soft:#1b3250;
+  --ok:#5ccb8d;--ok-soft:#12301f;--warn:#f0b84a;--warn-soft:#35290b;--bad:#ff938a;--bad-soft:#3a1a18;
+  --stripe:#1b293b;--on-navy:#0a1b2e;--head-bg:#0a1b2e;--head-ink:#f3f7fc;--head-muted:#8fa5bf;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);min-height:100%}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:1.7rem}h3{font-size:1.2rem}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{background:var(--head-bg);color:var(--head-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none}
+.brand b{display:block;font-family:var(--f-display);font-size:1.35rem;letter-spacing:.02em;line-height:1}
+.brand small{display:block;color:var(--head-muted);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.who{display:flex;align-items:center;gap:10px;font-size:.88rem}
+.who span{color:var(--head-muted)}
+.who b{font-weight:600}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:var(--head-ink);padding:6px 12px;border-radius:6px;cursor:pointer}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.tabs{background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main.wrap{padding-block:24px 56px}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.pagehead p{color:var(--muted);margin-top:6px;max-width:60ch}
+
+/* buttons / fields */
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>label,.lbl{font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.inp{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:9px 11px;min-width:0;width:100%}
+.inp:focus{border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card.raised{box-shadow:var(--shadow)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.pill.up{background:var(--navy-soft);color:var(--navy)}
+.pill.done{background:var(--ok-soft);color:var(--ok)}
+.pill.cancelled{background:var(--bad-soft);color:var(--bad)}
+.pill.open{background:var(--ok-soft);color:var(--ok)}
+.pill.shut{background:var(--warn-soft);color:var(--warn)}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:7px;padding:9px 12px;font-size:.9rem}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:7px;padding:9px 12px;font-size:.9rem}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:32px 18px;text-align:center;color:var(--muted)}
+.empty p{margin-bottom:12px}
+
+/* login */
+.login{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center;padding-block:40px}
+.login h1{font-size:clamp(2.4rem,6vw,3.8rem);text-transform:uppercase}
+.login h1 em{font-style:normal;color:var(--accent)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px;max-width:460px}
+.facts div{border-left:3px solid var(--accent);padding-left:10px}
+.facts b{display:block;font-family:var(--f-display);font-size:1.7rem;line-height:1}
+.facts span{font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.seg button{border:0;background:none;padding:7px 16px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--navy-soft);color:var(--navy);font-weight:600}
+.form{display:grid;gap:12px}
+.demo{margin-top:14px;font-size:.85rem;color:var(--muted)}
+.demo button{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font-size:inherit}
+
+/* booking */
+.book{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+.step{margin-bottom:22px}
+.step>.lbl{display:block;margin-bottom:8px}
+.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.fac{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.fac b{font-family:var(--f-display);font-size:1.15rem;letter-spacing:.01em}
+.fac small{color:var(--muted)}
+.fac[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.fac[disabled]{cursor:not-allowed;background:var(--stripe);opacity:.8}
+.dates{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.day{flex:none;scroll-snap-align:start;width:62px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.day .dw{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.day .dn{font-family:var(--f-display);font-size:1.6rem;font-weight:700}
+.day .dm{font-size:.75rem;color:var(--muted)}
+.day[aria-pressed="true"]{background:var(--navy);border-color:var(--navy)}
+.day[aria-pressed="true"] *{color:var(--on-navy)!important}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.slot{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.slot .t{font-family:var(--f-display);font-size:1.1rem;font-weight:600;letter-spacing:.02em}
+.slot .l{font-size:.76rem;color:var(--muted)}
+.slot.free:hover{border-color:var(--accent)}
+.slot.free .l{color:var(--ok);font-weight:600}
+.slot.sel{background:var(--accent);border-color:var(--accent)}
+.slot.sel .t,.slot.sel .l{color:var(--accent-ink)}
+.slot.mine,.slot.current{background:var(--navy-soft);border-color:var(--navy-soft)}
+.slot.mine .l,.slot.current .l{color:var(--navy);font-weight:600}
+.slot.taken,.slot.closed,.slot.past,.slot.clash{background:repeating-linear-gradient(135deg,var(--stripe) 0 6px,transparent 6px 12px);cursor:not-allowed}
+.slot.taken .t,.slot.closed .t,.slot.past .t,.slot.clash .t{color:var(--muted)}
+.slot.clash .l{color:var(--warn);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:5px}
+.summary{position:sticky;top:12px}
+.summary h3{margin-bottom:10px}
+.sumrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.sumrow span:first-child{color:var(--muted)}
+.chosen{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chosen span{background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:6px;font-weight:600;font-size:.85rem}
+.rules{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.82rem}
+.rules li{margin-bottom:4px}
+.banner{background:var(--navy-soft);color:var(--navy);padding:10px 14px;border-radius:8px;margin-bottom:18px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* lists / tables */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 14px;cursor:pointer;font-size:.88rem}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--on-navy);font-weight:600}
+.rows{display:grid;gap:10px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.row .main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.row .main b{font-family:var(--f-display);font-size:1.25rem}
+.row .meta{color:var(--muted);font-size:.88rem}
+.row .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--stripe)}
+tr:last-child td{border-bottom:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.toolbar .field{flex:1 1 140px}
+
+/* report */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile b{display:block;font-family:var(--f-display);font-size:2.3rem;line-height:1}
+.tile span{font-size:.82rem;color:var(--muted)}
+.bars{display:grid;gap:10px;margin-bottom:24px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.bar .track{height:12px;background:var(--stripe);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:6px}
+.bar .v{text-align:right;color:var(--muted)}
+
+/* facilities admin */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.fcard{display:grid;gap:12px}
+.fcard .top2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hours{display:flex;flex-wrap:wrap;gap:6px}
+.hr{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 8px;font-size:.82rem;cursor:pointer;font-variant-numeric:tabular-nums}
+.hr[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--on-navy);font-weight:600}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+
+/* status, walk-in, settings */
+.pill.pending,.pill.wait{background:var(--warn-soft);color:var(--warn)}
+.pill.expired{background:var(--stripe);color:var(--muted)}
+.pill.rejected{background:var(--bad-soft);color:var(--bad)}
+.pill.inuse{background:var(--accent-soft);color:var(--accent)}
+.tab .pill{margin-left:6px}
+.slot.walkin{border-style:dashed}
+.slot.walkin:hover{border-color:var(--accent)}
+.slot.walkin .l{color:var(--warn);font-weight:600}
+.slot.walkin.sel{border-style:solid}
+.slot.walkin.sel .l{color:var(--accent-ink)}
+.chk{display:flex;gap:10px;align-items:center;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.guide{margin-top:16px;font-size:.88rem;color:var(--muted)}
+.guide summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.guide ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+.inp:disabled,.hr:disabled{opacity:.7;cursor:not-allowed}
+
+/* modal + toast */
+.ov{position:fixed;inset:0;background:rgba(8,16,28,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:50}
+.modal{background:var(--surface);border-radius:12px;padding:22px;width:100%;max-width:440px;max-height:100%;overflow:auto;display:grid;gap:14px;box-shadow:var(--shadow)}
+.modal:focus{outline:none}
+.mact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.code{font-family:var(--f-display);font-size:1.2rem;letter-spacing:.06em;background:var(--navy-soft);color:var(--navy);padding:2px 8px;border-radius:5px}
+.toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:60}
+.toast div{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:.9rem;box-shadow:var(--shadow);max-width:520px}
+.toast div.bad{background:var(--bad);color:#fff}
+
+@media (max-width:860px){
+  .book{grid-template-columns:minmax(0,1fr)}.summary{position:static}
+  .login{grid-template-columns:minmax(0,1fr);padding-block:24px}
+}
+@media (max-width:560px){
+  .bar{grid-template-columns:minmax(0,1fr) 96px;}
+  .bar .track{grid-column:1/-1;order:3}
+  .facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<div id="app"></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+var HOURS=[6,7,8,9,10,11,12,13,14,15,16,17,18];
+var WINDOW_DAYS=14, CHECKIN_EARLY_MIN=15;
+var KEY='binus-sports-booking-v1', SKEY='binus-sports-session-v1';
+var pad=function(n){return String(n).padStart(2,'0')};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var iso=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var at=function(date,h){var p=date.split('-').map(Number);return new Date(p[0],p[1]-1,p[2],h,0,0)};
+var slotLabel=function(h){return pad(h)+'.00–'+pad(h+1)+'.00'};
+var fmt=function(date,o){return new Intl.DateTimeFormat('id-ID',o).format(at(date,12))};
+var longDate=function(d){return fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+var shortDate=function(d){return fmt(d,{day:'numeric',month:'short',year:'numeric'})};
+var $=function(s,r){return (r||document).querySelector(s)};
+var uid=function(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+var mkcode=function(){return 'BK-'+Math.random().toString(36).slice(2,7).toUpperCase()};
+var mem={};
+function ls(op,k,v){
+  try{
+    if(op==='get')return localStorage.getItem(k);
+    if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+  }catch(e){ if(op==='get')return mem[k]||null; if(v===null)delete mem[k];else mem[k]=v; }
+  return null;
+}
+
+var TYPES={student:'Mahasiswa',lecturer:'Dosen',staff:'Staf'};
+var ROLES={admin:'Administrator',manager:'Facility Manager'};
+var hm=function(t){var d=new Date(t);return pad(d.getHours())+'.'+pad(d.getMinutes())};
+function userCell(id){
+  var u=DB.users.find(function(x){return x.id===id});
+  if(!u)return esc(id);
+  return '<div>'+esc(u.name)+'</div><div class="muted" style="font-size:.76rem">'+esc(TYPES[u.type]||'Mahasiswa')+(u.idNumber?' · '+esc(u.idNumber):'')+'</div>';
+}
+
+/* ---------- data ---------- */
+function rng(seed){return function(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function seedData(){
+  var facilities=[['basket','Lapangan Basket'],['futsal','Lapangan Futsal'],['voli','Lapangan Voli'],['badminton','Lapangan Badminton']]
+    .map(function(a){return {id:a[0],name:a[1],status:'open',note:'',hours:HOURS.slice()}});
+  var users=[
+    {id:'mahasiswa',name:'Mahasiswa Demo',password:'mhs123',role:'user',type:'student',idNumber:'2601234567'},
+    {id:'rina',name:'Rina Putri',password:'demo123',role:'user',type:'student',idNumber:'2601234568'},
+    {id:'dimas',name:'Dimas Pratama',password:'demo123',role:'user',type:'lecturer',idNumber:'D0412'},
+    {id:'salsa',name:'Salsa Amelia',password:'demo123',role:'user',type:'staff',idNumber:'S0877'}
+  ];
+  var r=rng(20261216),bookings=[],today=new Date(),people=['rina','dimas','salsa','mahasiswa'],now=Date.now(),G=15*60000;
+  for(var off=-10;off<=7;off++){
+    var date=iso(new Date(today.getFullYear(),today.getMonth(),today.getDate()+off));
+    var n=2+Math.floor(r()*4);
+    for(var i=0;i<n;i++){
+      var f=facilities[Math.floor(r()*4)],h=HOURS[Math.floor(r()*HOURS.length)],u=people[Math.floor(r()*people.length)];
+      var st=at(date,h).getTime(),cancelled=r()<0.15,noshow=r()<0.12;
+      if(!cancelled&&bookings.some(function(x){return x.status==='booked'&&x.date===date&&x.hour===h&&(x.facilityId===f.id||x.userId===u)}))continue;
+      var nb={id:uid(),code:mkcode(),userId:u,facilityId:f.id,date:date,hour:h,status:'booked',createdAt:st-172800000,cancelledAt:null,checkedInAt:null};
+      if(cancelled){nb.status='cancelled';nb.cancelledAt=st-18000000}
+      else if(st+G<=now&&noshow){nb.status='expired';nb.expiredAt=st+G}
+      else if(st<=now){nb.checkedInAt=st+120000}
+      bookings.push(nb);
+    }
+  }
+  return {v:2,settings:{approval:false,grace:15},users:users,facilities:facilities,bookings:bookings};
+}
+function migrate(o){
+  var now=Date.now(),typeMap={dimas:'lecturer',salsa:'staff'};
+  o.users=o.users.filter(function(u){return u.role!=='admin'});
+  o.users.forEach(function(u){if(!u.type)u.type=typeMap[u.id]||'student';if(u.idNumber===undefined)u.idNumber=''});
+  o.bookings.forEach(function(b){
+    if(b.checkedInAt===undefined){
+      b.checkedInAt=null;
+      if(b.status==='booked'&&at(b.date,b.hour).getTime()<=now)b.checkedInAt=at(b.date,b.hour).getTime();
+    }
+  });
+  if(!o.settings)o.settings={approval:false,grace:15};
+  o.v=2;
+  return o;
+}
+function load(){
+  var raw=ls('get',KEY);
+  if(raw){try{
+    var o=JSON.parse(raw);
+    if(o&&o.users&&o.bookings&&o.facilities){
+      if(!o.v||o.v<2){o=migrate(o);ls('set',KEY,JSON.stringify(o))}
+      else{o.users=o.users.filter(function(u){return u.role!=='admin'})}
+      return o;
+    }
+  }catch(e){}}
+  var d=seedData();ls('set',KEY,JSON.stringify(d));return d;
+}
+var DB=load();
+function save(){ls('set',KEY,JSON.stringify(DB))}
+var fac=function(id){return DB.facilities.find(function(f){return f.id===id})};
+var userName=function(id){var u=DB.users.find(function(x){return x.id===id});return u?u.name:id};
+var cur=function(){
+  var raw=ls('get',SKEY);if(!raw)return null;
+  var q;try{q=JSON.parse(raw)}catch(e){return null}
+  if(!q||typeof q!=='object'||!q.id)return null;
+  if(q.r==='a')return {id:q.id,name:q.name||q.id,role:q.role==='manager'?'manager':'admin'};
+  return DB.users.find(function(u){return u.id===q.id&&u.role==='user'})||null;
+};
+
+/* ---------- rules ---------- */
+var isActive=function(b){return b.status==='booked'||b.status==='pending'};
+var grace=function(){return Number(DB.settings&&DB.settings.grace)||15};
+var startMs=function(b){return at(b.date,b.hour).getTime()};
+var expireMs=function(b){return startMs(b)+grace()*60000};
+function sweep(){
+  var now=Date.now(),ch=false;
+  DB.bookings.forEach(function(b){
+    if(b.status==='booked'&&!b.checkedInAt&&now>=expireMs(b)){b.status='expired';b.expiredAt=expireMs(b);ch=true}
+    else if(b.status==='pending'&&now>=startMs(b)){b.status='rejected';b.auto=true;b.rejectedAt=now;ch=true}
+  });
+  if(ch)save();
+  return ch;
+}
+function occupant(fid,date,h,ex){return DB.bookings.find(function(b){return isActive(b)&&b.id!==ex&&b.facilityId===fid&&b.date===date&&b.hour===h})}
+function userBusy(u,fid,date,h,ex){return DB.bookings.find(function(b){return isActive(b)&&b.id!==ex&&b.userId===u&&b.date===date&&b.hour===h&&b.facilityId!==fid})}
+function slotState(u,fid,date,h,ex,allowPast){
+  var f=fac(fid),now=new Date(),walk=false;
+  if(!allowPast){
+    if(at(date,h+1)<=now)return {k:'past'};
+    if(at(date,h)<=now){
+      if(ex||(DB.settings&&DB.settings.approval))return {k:'past'};
+      walk=true;
+    }
+  }
+  if(!f||f.status!=='open'||f.hours.indexOf(h)<0)return {k:'closed'};
+  var o=occupant(fid,date,h,ex);
+  if(o)return {k:o.userId===u?'mine':'taken'};
+  var c=userBusy(u,fid,date,h,ex);
+  if(c)return {k:'clash',b:c};
+  return {k:walk?'walkin':'free'};
+}
+var ERR={past:'Waktu slot sudah lewat.',closed:'Fasilitas tutup pada jam ini.',taken:'Slot ini sudah dipesan.',mine:'Slot ini sudah dipesan.',clash:'Satu pengguna tidak bisa memesan dua fasilitas pada jam yang sama.'};
+function validate(u,fid,date,h,ex,allowPast){var s=slotState(u,fid,date,h,ex,allowPast);return (s.k==='free'||s.k==='walkin')?null:ERR[s.k]}
+function statusOf(b){
+  var now=Date.now(),st=startMs(b),en=st+3600000;
+  if(b.status==='cancelled')return {k:'cancelled',t:'Dibatalkan'};
+  if(b.status==='rejected')return {k:'rejected',t:'Ditolak'};
+  if(b.status==='expired')return {k:'expired',t:'Kedaluwarsa'};
+  if(b.status==='pending')return {k:'pending',t:'Menunggu persetujuan'};
+  if(b.checkedInAt){
+    if(now>=en)return {k:'done',t:'Selesai'};
+    if(now>=st)return {k:'inuse',t:'Sedang dipakai'};
+    return {k:'up',t:'Sudah check-in'};
+  }
+  if(now>=expireMs(b))return {k:'expired',t:'Kedaluwarsa'};
+  if(now>=st)return {k:'wait',t:'Menunggu check-in'};
+  return {k:'up',t:'Akan datang'};
+}
+function canChange(b){return (b.status==='booked'||b.status==='pending')&&!b.checkedInAt&&startMs(b)>Date.now()}
+function canCheckin(b){var n=Date.now();return b.status==='booked'&&!b.checkedInAt&&n>=startMs(b)-CHECKIN_EARLY_MIN*60000&&n<expireMs(b)}
+
+/* ---------- admin accounts (database) ---------- */
+var dbp=null;
+function getDb(){
+  if(!dbp){dbp=Promise.resolve(window.claude&&window.claude.use?window.claude.use('db'):null).catch(function(){return null})}
+  return Promise.race([dbp,new Promise(function(res){setTimeout(function(){res(null)},10000)})]);
+}
+function hexBytes(h){return new Uint8Array((h.match(/../g)||[]).map(function(x){return parseInt(x,16)}))}
+function derive(pw,saltHex,iter){
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){
+    return crypto.subtle.deriveBits({name:'PBKDF2',salt:hexBytes(saltHex),iterations:iter,hash:'SHA-256'},k,256);
+  }).then(function(bits){return Array.from(new Uint8Array(bits)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')});
+}
+var ADMIN_ID=/^[a-z0-9._-]{1,64}$/;
+function adminDoc(db,id){return db.doc('admins/'+id).get()}
+function adminLogin(id,pw){
+  if(!ADMIN_ID.test(id))return Promise.resolve({ok:false});
+  return getDb().then(function(db){
+    if(!db)return {ok:false,msg:'Username atau kata sandi salah. Login staf membutuhkan database, jadi buka halaman ini dari akun Claude yang punya akses.'};
+    return adminDoc(db,id).then(function(snap){
+      var d=snap.exists?snap.data():null;
+      if(!d||typeof d.salt!=='string'||typeof d.hash!=='string')return {ok:false};
+      if(d.active===false)return {ok:false,msg:'Akun staf ini dinonaktifkan. Hubungi pengelola database.'};
+      return derive(pw,d.salt,Number(d.iterations)||100000).then(function(h){
+        return h===d.hash?{ok:true,user:{id:id,name:String(d.name||id),role:d.role==='manager'?'manager':'admin'}}:{ok:false};
+      });
+    });
+  }).catch(function(){return {ok:false,msg:'Database staf tidak dapat dihubungi. Muat ulang halaman lalu coba lagi.'}});
+}
+function adminExists(id){
+  if(id==='admin'||id==='manager')return Promise.resolve(true);
+  if(!ADMIN_ID.test(id))return Promise.resolve(false);
+  return getDb().then(function(db){return db?adminDoc(db,id).then(function(s){return s.exists}):false}).catch(function(){return false});
+}
+function revalidateAdmin(){
+  if(!S.user||S.user.role==='user')return;
+  var id=S.user.id,role=S.user.role;
+  getDb().then(function(db){
+    if(!db)return false;
+    return adminDoc(db,id).then(function(s){var d=s.exists?s.data():null;return !!d&&d.active!==false&&((d.role==='manager'?'manager':'admin')===role)});
+  }).catch(function(){return false}).then(function(ok){
+    if(ok||!S.user||S.user.role!==role||S.user.id!==id)return;
+    ls('set',SKEY,null);S.user=null;S.tab=null;S.modal=null;S.err='Sesi staf berakhir atau tidak bisa diverifikasi. Masuk lagi.';render();
+  });
+}
+
+/* ---------- state ---------- */
+var today0=iso(new Date());
+var S={user:cur(),auth:'in',err:'',lastU:'',tab:null,fac:null,date:null,sel:new Set(),resched:null,hf:'up',
+  rm:'day',rv:today0,rmo:today0.slice(0,7),af:{date:'',fac:'',st:'',q:''},modal:null,focusModal:false};
+var app=document.getElementById('app');
+function toast(msg,bad){
+  var t=document.getElementById('toast');t.innerHTML='<div class="'+(bad?'bad':'')+'">'+esc(msg)+'</div>';
+  clearTimeout(toast.t);toast.t=setTimeout(function(){t.innerHTML=''},3600);
+}
+
+/* ---------- views ---------- */
+function courtIcon(){return '<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="2" stroke="currentColor" stroke-width="2"/><path d="M17 6v22" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="4.5" stroke="#e8683a" stroke-width="2"/><path d="M2 12h5v10H2M32 12h-5v10h5" stroke="currentColor" stroke-width="2"/></svg>'}
+function loginView(){
+  var up=S.auth==='up',rg=S.reg||{};
+  var typeOpts=Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(rg.t===k?' selected':'')+'>'+TYPES[k]+'</option>'}).join('');
+  return '<header class="top"><div class="wrap"><div class="brand">'+courtIcon()+'<div><b>BINUS @Malang</b><small>Sports Facility Booking</small></div></div></div></header>'+
+  '<main class="wrap login"><section><h1>Pesan lapangan,<br><em>tanpa bentrok.</em></h1>'+
+  '<p class="muted" style="margin-top:14px;max-width:46ch">Mahasiswa, dosen, dan staf bisa melihat slot yang kosong, memesan dalam beberapa klik, lalu mengubah atau membatalkan sebelum jam mulai.</p>'+
+  '<div class="facts"><div><b>4</b><span>fasilitas</span></div><div><b>06–19</b><span>jam operasional</span></div><div><b>1 jam</b><span>per slot</span></div></div></section>'+
+  '<section class="card raised"><div class="seg" role="group" aria-label="Pilih"><button data-act="auth" data-v="in" aria-pressed="'+!up+'">Masuk</button><button data-act="auth" data-v="up" aria-pressed="'+up+'">Daftar</button></div>'+
+  (up?
+   '<form class="form" data-form="register"><div class="field"><label for="rn">Nama lengkap</label><input class="inp" id="rn" name="n" required autocomplete="name" value="'+esc(rg.n||'')+'"></div>'+
+   '<div class="field"><label for="rt">Jenis pengguna</label><select class="inp" id="rt" name="t">'+typeOpts+'</select></div>'+
+   '<div class="field"><label for="ri">Nomor induk (NIM, NIP, atau ID staf)</label><input class="inp" id="ri" name="i" required autocomplete="off" value="'+esc(rg.i||'')+'"></div>'+
+   '<div class="field"><label for="ru">Username</label><input class="inp" id="ru" name="u" required minlength="3" autocomplete="username" value="'+esc(rg.u||'')+'"></div>'+
+   '<div class="field"><label for="rp">Kata sandi (minimal 6 karakter)</label><input class="inp" id="rp" name="p" type="password" required minlength="6" autocomplete="new-password"></div>'+
+   (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'<p class="muted" style="font-size:.85rem">Pendaftaran untuk mahasiswa, dosen, dan staf. Akun administrator dan facility manager dibuat pengelola lewat database.</p><button class="btn primary" type="submit">Buat akun</button></form>'
+  :
+   '<form class="form" data-form="login"><div class="field"><label for="lu">Username</label><input class="inp" id="lu" name="u" required autocomplete="username" value="'+esc(S.lastU)+'"></div>'+
+   '<div class="field"><label for="lp">Kata sandi</label><input class="inp" id="lp" name="p" type="password" required autocomplete="current-password"></div>'+
+   (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'<button class="btn primary" type="submit">Masuk</button></form>'+
+   '<p class="demo">Akun contoh mahasiswa: <button data-act="demo" data-u="mahasiswa" data-p="mhs123">mahasiswa</button>. Akun administrator dan facility manager dikelola lewat database.</p>')+
+  '<p class="demo" style="margin-top:10px">Prototipe tugas Design Method. Data booking tersimpan di browser ini saja.</p></section></main>';
+}
+
+function shell(){
+  var u=S.user,staff=u.role!=='user',admin=u.role==='admin';
+  var pend=admin?DB.bookings.filter(function(b){return b.status==='pending'}).length:0;
+  var tabs=staff?[['report','Laporan'],['records',admin?'Catatan booking':'Jadwal booking'],['facilities','Fasilitas']]:[['book','Booking'],['mine','Booking saya']];
+  if(!tabs.some(function(t){return t[0]===S.tab}))S.tab=tabs[0][0];
+  var view={book:bookView,mine:mineView,report:reportView,records:recordsView,facilities:facilitiesView}[S.tab]();
+  return '<header class="top"><div class="wrap"><div class="brand">'+courtIcon()+'<div><b>BINUS @Malang</b><small>Sports Facility Booking</small></div></div>'+
+    '<div class="who"><span>'+(staff?esc(ROLES[u.role]):'Masuk sebagai')+'</span><b>'+esc(u.name)+'</b>'+(staff?'':'<span>'+esc(TYPES[u.type]||'Mahasiswa')+'</span>')+'<button class="btn-ghost" data-act="logout">Keluar</button></div></div></header>'+
+    '<nav class="tabs" aria-label="Menu utama"><div class="wrap">'+tabs.map(function(t){return '<button class="tab" data-act="tab" data-v="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+(t[0]==='records'&&pend?'<span class="pill pending">'+pend+'</span>':'')+'</button>'}).join('')+'</div></nav>'+
+    '<main class="wrap">'+view+'</main>';
+}
+
+function bookView(){
+  var u=S.user,r=S.resched?DB.bookings.find(function(b){return b.id===S.resched}):null;
+  if(S.resched&&!r){S.resched=null}
+  if(r)S.fac=r.facilityId;
+  if(!S.fac||!fac(S.fac)||(fac(S.fac).status!=='open'&&!r)){var o=DB.facilities.find(function(f){return f.status==='open'});S.fac=o?o.id:DB.facilities[0].id}
+  if(!S.date)S.date=today0;
+  var ex=r?r.id:null,f=fac(S.fac),appr=!!DB.settings.approval;
+  var okSlot=function(k){return k==='free'||k==='walkin'};
+  S.sel.forEach(function(h){if(!okSlot(slotState(u.id,f.id,S.date,h,ex).k))S.sel.delete(h)});
+  var days=[];for(var i=0;i<WINDOW_DAYS;i++){var d=new Date();d.setDate(d.getDate()+i);days.push(iso(d))}
+  var facHtml=DB.facilities.map(function(x){
+    var free=HOURS.filter(function(h){return okSlot(slotState(u.id,x.id,S.date,h,ex).k)}).length;
+    var shut=x.status!=='open';
+    var dis=shut||(r&&x.id!==r.facilityId);
+    return '<button class="fac" data-act="fac" data-v="'+x.id+'" aria-pressed="'+(x.id===S.fac)+'"'+(dis?' disabled':'')+'><b>'+esc(x.name)+'</b>'+
+      (shut?'<span class="pill shut" style="align-self:flex-start">Ditutup</span><small>'+esc(x.note||'Pilih fasilitas lain.')+'</small>':'<small>'+free+' slot kosong</small>')+'</button>';
+  }).join('');
+  var dayHtml=days.map(function(d,idx){return '<button class="day" data-act="date" data-v="'+d+'" aria-pressed="'+(d===S.date)+'"><span class="dw">'+(idx===0?'Hari ini':fmt(d,{weekday:'short'}))+'</span><span class="dn num">'+at(d,12).getDate()+'</span><span class="dm">'+fmt(d,{month:'short'})+'</span></button>'}).join('');
+  var slotHtml=HOURS.map(function(h){
+    var st=slotState(u.id,f.id,S.date,h,ex),k=st.k,sel=S.sel.has(h),title='',
+      lab={free:'Tersedia',walkin:'Walk-in',taken:'Terisi',mine:'Milikmu',clash:'Bentrok',closed:'Tutup',past:'Lewat'}[k];
+    if(r&&r.date===S.date&&r.hour===h){k='current';lab='Jadwal saat ini'}
+    if(k==='clash')title=' title="Kamu sudah booking '+esc(fac(st.b.facilityId).name)+' pada jam ini"';
+    if(k==='walkin'){
+      var again=DB.bookings.some(function(b){return b.status==='expired'&&b.facilityId===f.id&&b.date===S.date&&b.hour===h});
+      if(again)lab='Tersedia lagi';
+      title=' title="Slot sedang berjalan. Kamu langsung check-in saat memesan."';
+    }
+    if(sel){lab='Dipilih'}
+    var dis=!(k==='free'||k==='walkin'||sel);
+    return '<button class="slot '+k+(sel?' sel':'')+'" data-act="slot" data-h="'+h+'" aria-pressed="'+sel+'"'+(dis?' disabled':'')+title+'><span class="t num">'+slotLabel(h)+'</span><span class="l">'+lab+'</span></button>';
+  }).join('');
+  var hrs=Array.from(S.sel).sort(function(a,b){return a-b});
+  var allTaken=HOURS.every(function(h){return !okSlot(slotState(u.id,f.id,S.date,h,ex).k)});
+  return '<div class="pagehead"><div><h2>'+(r?'Ubah jadwal':'Booking fasilitas')+'</h2><p>'+(r?'Pilih tanggal dan jam baru untuk '+esc(f.name)+'.':'Pilih fasilitas, tanggal, lalu satu atau beberapa slot satu jam.')+'</p></div></div>'+
+   (r?'<div class="banner"><span>Mengubah booking <span class="code">'+esc(r.code)+'</span>: '+esc(longDate(r.date))+', '+slotLabel(r.hour)+'</span><button class="btn sm" data-act="stopresched">Batal ubah</button></div>':'')+
+   '<div class="book"><div>'+
+   '<div class="step"><span class="lbl">1. Fasilitas</span><div class="facs">'+facHtml+'</div></div>'+
+   '<div class="step"><span class="lbl">2. Tanggal</span><div class="dates" id="dates">'+dayHtml+'</div></div>'+
+   '<div class="step"><span class="lbl">3. Slot waktu · '+esc(longDate(S.date))+'</span>'+
+   (f.status!=='open'?'<div class="note">'+esc(f.name)+' sedang ditutup. Pilih fasilitas lain.</div>':
+    (allTaken?'<div class="note" style="margin-bottom:10px">Semua slot pada hari ini sudah terisi. Coba pilih tanggal lain.</div>':'')+'<div class="slots">'+slotHtml+'</div>')+
+   '<div class="legend"><span><i style="background:var(--surface)"></i>Tersedia</span><span><i style="background:var(--warn-soft)"></i>Walk-in (sedang berjalan)</span><span><i style="background:var(--accent)"></i>Dipilih</span><span><i style="background:var(--navy-soft)"></i>Milikmu</span><span><i style="background:repeating-linear-gradient(135deg,var(--stripe) 0 4px,transparent 4px 8px)"></i>Tidak tersedia</span></div></div>'+
+   '</div><aside class="card raised summary"><h3>Ringkasan</h3>'+
+   '<div class="sumrow"><span>Fasilitas</span><b>'+esc(f.name)+'</b></div><div class="sumrow"><span>Tanggal</span><b>'+esc(shortDate(S.date))+'</b></div>'+
+   (hrs.length?'<div class="chosen">'+hrs.map(function(h){return '<span class="num">'+slotLabel(h)+'</span>'}).join('')+'</div>':'<p class="muted" style="margin:12px 0">'+(r?'Pilih satu slot baru.':'Belum ada slot dipilih.')+'</p>')+
+   '<button class="btn primary" style="width:100%" data-act="confirm"'+(hrs.length?'':' disabled')+'>'+(r?'Simpan jadwal baru':((appr?'Ajukan':'Pesan')+(hrs.length?' '+hrs.length+' slot':'')))+'</button>'+
+   '<ul class="rules"><li>Jam operasional 06.00–19.00, satu slot satu jam.</li><li>Satu jam hanya bisa untuk satu fasilitas per pengguna.</li><li>Ubah atau batalkan sebelum jam mulai.</li><li>Check-in paling lambat '+grace()+' menit setelah jam mulai. Jika tidak, booking kedaluwarsa dan slot dibuka lagi.</li>'+(appr?'<li>Booking perlu persetujuan admin sebelum terkonfirmasi.</li>':'')+'</ul></aside></div>';
+}
+
+function mineView(){
+  var u=S.user,all=DB.bookings.filter(function(b){return b.userId===u.id});
+  var kk=function(b){return statusOf(b).k},inK=function(b,ks){return ks.indexOf(kk(b))>=0};
+  var F={up:function(b){return inK(b,['pending','up','wait','inuse'])},done:function(b){return kk(b)==='done'},cancelled:function(b){return inK(b,['cancelled','expired','rejected'])},all:function(){return true}};
+  var list=all.filter(F[S.hf]).sort(function(a,b){var d=startMs(a)-startMs(b);return S.hf==='up'?d:-d});
+  var cnt=function(k){return all.filter(F[k]).length};
+  var chips=[['up','Aktif'],['done','Selesai'],['cancelled','Batal / kedaluwarsa'],['all','Semua']].map(function(c){return '<button class="chip" data-act="hf" data-v="'+c[0]+'" aria-pressed="'+(S.hf===c[0])+'">'+c[1]+' ('+cnt(c[0])+')</button>'}).join('');
+  var rows=list.map(function(b){
+    var st=statusOf(b),f=fac(b.facilityId),ch=canChange(b),ci=canCheckin(b),info='';
+    if(st.k==='pending')info='Menunggu persetujuan admin.';
+    else if(st.k==='wait')info='Check-in paling lambat '+hm(expireMs(b))+'.';
+    else if(st.k==='expired')info='Tidak check-in sampai batas waktu. Slot sudah dibuka lagi.';
+    else if(st.k==='rejected')info=b.auto?'Tidak disetujui sampai jam mulai.':'Ditolak admin.';
+    var changeable=['up','pending','wait'].indexOf(st.k)>=0&&!b.checkedInAt;
+    var off=ch?'':' disabled title="Hanya bisa sebelum jam mulai"';
+    return '<div class="row"><div class="main"><b>'+esc(f?f.name:b.facilityId)+'</b><span class="meta num">'+esc(longDate(b.date))+' · '+slotLabel(b.hour)+'</span><span class="meta">Kode <span class="code">'+esc(b.code)+'</span></span>'+(info?'<span class="meta">'+esc(info)+'</span>':'')+'</div>'+
+      '<div class="acts"><span class="pill '+st.k+'">'+st.t+'</span>'+
+      (ci?'<button class="btn sm primary" data-act="checkin" data-id="'+b.id+'">Check-in</button>':'')+
+      (changeable?'<button class="btn sm" data-act="resched" data-id="'+b.id+'"'+off+'>Ubah jadwal</button><button class="btn sm danger" data-act="askcancel" data-id="'+b.id+'"'+off+'>Batalkan</button>':'')+'</div></div>';
+  }).join('');
+  return '<div class="pagehead"><div><h2>Booking saya</h2><p>Daftar booking aktif, selesai, dibatalkan, atau kedaluwarsa.</p></div><button class="btn primary" data-act="tab" data-v="book">Booking baru</button></div>'+
+    '<div class="chips">'+chips+'</div>'+
+    (list.length?'<div class="rows">'+rows+'</div>':
+     '<div class="empty"><p>'+(all.length?'Tidak ada booking pada kategori ini.':'Kamu belum punya booking.')+'</p>'+(all.length?'<button class="btn" data-act="hf" data-v="all">Lihat semua</button>':'<button class="btn primary" data-act="tab" data-v="book">Mulai booking</button>')+'</div>')+
+    '<p class="muted" style="margin-top:14px;font-size:.85rem">Ubah atau batalkan hanya bisa sebelum jam mulai. Check-in dibuka '+CHECKIN_EARLY_MIN+' menit sebelum jam mulai dan ditutup '+grace()+' menit sesudahnya.</p>'+
+    '<details class="guide"><summary>Arti status booking</summary><ul>'+
+    '<li><b>Menunggu persetujuan</b>: admin belum menyetujui (hanya jika fitur ini aktif).</li>'+
+    '<li><b>Akan datang</b>: booking terkonfirmasi, belum waktunya.</li>'+
+    '<li><b>Menunggu check-in</b>: jam sudah mulai, check-in paling lambat '+grace()+' menit setelah mulai.</li>'+
+    '<li><b>Sedang dipakai</b>: sudah check-in dan slot masih berjalan.</li>'+
+    '<li><b>Selesai</b>: slot sudah lewat setelah check-in.</li>'+
+    '<li><b>Kedaluwarsa</b>: tidak check-in tepat waktu. Slot dibuka lagi untuk orang lain.</li>'+
+    '<li><b>Dibatalkan</b> atau <b>Ditolak</b>: slot dibuka lagi.</li></ul></details>';
+}
+
+function reportView(){
+  var day=S.rm==='day',val=day?(S.rv||today0):(S.rmo||today0.slice(0,7));
+  var inP=function(b){return day?b.date===val:b.date.indexOf(val)===0};
+  var rows=DB.bookings.filter(inP).sort(function(a,b){return startMs(a)-startMs(b)});
+  var c={all:rows.length,active:0,done:0,cancelled:0,expired:0,rejected:0},tc={};
+  rows.forEach(function(b){
+    var k=statusOf(b).k;
+    if(k==='done')c.done++;else if(k==='cancelled')c.cancelled++;else if(k==='expired')c.expired++;else if(k==='rejected')c.rejected++;else c.active++;
+    var us=DB.users.find(function(x){return x.id===b.userId}),t=us&&us.type?us.type:'student';tc[t]=(tc[t]||0)+1;
+  });
+  var days=1;if(!day){var p=val.split('-').map(Number);days=new Date(p[0],p[1],0).getDate()}
+  var label=day?longDate(val):new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(at(val+'-01',12));
+  var bars=DB.facilities.map(function(f){
+    var n=rows.filter(function(b){return b.facilityId===f.id&&isActive(b)}).length;
+    var cap=f.status==='open'?f.hours.length*days:0,pct=cap?Math.min(100,Math.round(n/cap*100)):0;
+    return '<div class="bar"><span>'+esc(f.name)+'</span><div class="track"><div class="fill" style="width:'+pct+'%"></div></div><span class="v num">'+n+' slot'+(cap?' · '+pct+'%':' · ditutup')+'</span></div>';
+  }).join('');
+  var trs=rows.slice(0,120).map(function(b){var st=statusOf(b);return '<tr><td><span class="code" style="font-size:.95rem">'+esc(b.code)+'</span></td><td>'+userCell(b.userId)+'</td><td>'+esc(fac(b.facilityId)?fac(b.facilityId).name:b.facilityId)+'</td><td class="num">'+esc(shortDate(b.date))+'</td><td class="num">'+slotLabel(b.hour)+'</td><td><span class="pill '+st.k+'">'+st.t+'</span></td></tr>'}).join('');
+  var tile=function(n,l){return '<div class="tile"><b class="num">'+n+'</b><span>'+l+'</span></div>'};
+  var byType=Object.keys(TYPES).map(function(t){return TYPES[t]+' '+(tc[t]||0)}).join(' · ');
+  return '<div class="pagehead"><div><h2>Laporan booking</h2><p>Ringkasan otomatis dari semua booking. Tingkat pemakaian dihitung dari slot aktif terhadap jam operasional.</p></div></div>'+
+   '<div class="toolbar"><div class="field" style="flex:0 0 auto"><span class="lbl">Periode</span><div class="seg" style="margin:0"><button data-act="rm" data-v="day" aria-pressed="'+day+'">Harian</button><button data-act="rm" data-v="month" aria-pressed="'+!day+'">Bulanan</button></div></div>'+
+   '<div class="field" style="flex:0 1 200px"><label for="rval">'+(day?'Tanggal':'Bulan')+'</label>'+(day?'<input class="inp" id="rval" type="date" value="'+esc(val)+'" data-chg="rval">':'<input class="inp" id="rval" type="month" value="'+esc(val)+'" placeholder="2026-12" data-chg="rval">')+'</div></div>'+
+   '<h3 style="margin-top:6px">'+esc(label)+'</h3>'+
+   '<div class="tiles">'+tile(c.all,'Total booking')+tile(c.active,'Akan datang / berjalan')+tile(c.done,'Selesai')+tile(c.cancelled,'Dibatalkan')+tile(c.expired,'Kedaluwarsa (tidak check-in)')+((DB.settings.approval||c.rejected)?tile(c.rejected,'Ditolak'):'')+'</div>'+
+   (rows.length?'<p class="muted" style="margin:-8px 0 20px;font-size:.88rem">Per jenis pengguna: '+esc(byType)+'</p><h3 style="margin-bottom:10px">Pemakaian per fasilitas</h3><div class="bars">'+bars+'</div><h3 style="margin-bottom:10px">Daftar booking</h3><div class="tw"><table><thead><tr><th>Kode</th><th>Pengguna</th><th>Fasilitas</th><th>Tanggal</th><th>Jam</th><th>Status</th></tr></thead><tbody>'+trs+'</tbody></table></div>'+(rows.length>120?'<p class="muted" style="margin-top:8px;font-size:.85rem">Menampilkan 120 dari '+rows.length+' booking.</p>':''):
+    '<div class="empty"><p>Tidak ada booking pada periode ini. Coba pilih tanggal atau bulan lain.</p></div>');
+}
+
+function recordsView(){
+  var ro=S.user.role!=='admin',a=S.af,q=a.q.trim().toLowerCase();
+  var list=DB.bookings.filter(function(b){
+    if(a.date&&b.date!==a.date)return false;
+    if(a.fac&&b.facilityId!==a.fac)return false;
+    if(a.st&&statusOf(b).k!==a.st)return false;
+    if(q){var us=DB.users.find(function(x){return x.id===b.userId})||{};if((userName(b.userId)+' '+b.code+' '+(us.idNumber||'')).toLowerCase().indexOf(q)<0)return false}
+    return true;
+  }).sort(function(x,y){return startMs(y)-startMs(x)});
+  var pend=ro?0:DB.bookings.filter(function(b){return b.status==='pending'}).length;
+  var trs=list.slice(0,80).map(function(b){
+    var st=statusOf(b),f=fac(b.facilityId),btn='';
+    if(!ro){
+      if(isActive(b))btn+='<button class="btn sm" data-act="aedit" data-id="'+b.id+'">Ubah</button> ';
+      if(b.status==='pending')btn+='<button class="btn sm primary" data-act="approve" data-id="'+b.id+'">Setujui</button> <button class="btn sm danger" data-act="reject" data-id="'+b.id+'">Tolak</button> ';
+      if(canCheckin(b))btn+='<button class="btn sm" data-act="acheckin" data-id="'+b.id+'">Check-in</button> ';
+      if(isActive(b)&&st.k!=='done')btn+='<button class="btn sm" data-act="acancel" data-id="'+b.id+'">Batalkan</button> ';
+      btn+='<button class="btn sm danger" data-act="adel" data-id="'+b.id+'">Hapus</button>';
+    }
+    return '<tr><td><span class="code" style="font-size:.95rem">'+esc(b.code)+'</span></td><td>'+userCell(b.userId)+'</td><td>'+esc(f?f.name:b.facilityId)+'</td><td class="num">'+esc(shortDate(b.date))+'</td><td class="num">'+slotLabel(b.hour)+'</td><td><span class="pill '+st.k+'">'+st.t+'</span></td>'+(ro?'':'<td>'+btn+'</td>')+'</tr>';
+  }).join('');
+  var sel=function(v,x){return v===x?' selected':''};
+  var stOpts=[['pending','Menunggu persetujuan'],['up','Akan datang'],['wait','Menunggu check-in'],['inuse','Sedang dipakai'],['done','Selesai'],['cancelled','Dibatalkan'],['expired','Kedaluwarsa'],['rejected','Ditolak']];
+  return '<div class="pagehead"><div><h2>'+(ro?'Jadwal booking':'Catatan booking')+'</h2><p>'+(ro?'Daftar semua booking. Tampilan hanya baca untuk facility manager.':'Tambah, ubah waktu, setujui, check-in, batalkan, atau hapus booking siapa pun untuk menyelesaikan masalah.')+'</p></div>'+(ro?'':'<button class="btn primary" data-act="aadd">Tambah booking</button>')+'</div>'+
+   (pend?'<div class="banner"><span>'+pend+' booking menunggu persetujuan.</span><button class="btn sm" data-act="showpending">Tampilkan</button></div>':'')+
+   '<div class="toolbar"><div class="field"><label for="fd">Tanggal</label><input class="inp" id="fd" type="date" value="'+esc(a.date)+'" data-chg="fd"></div>'+
+   '<div class="field"><label for="ff">Fasilitas</label><select class="inp" id="ff" data-chg="ff"><option value="">Semua</option>'+DB.facilities.map(function(f){return '<option value="'+f.id+'"'+sel(a.fac,f.id)+'>'+esc(f.name)+'</option>'}).join('')+'</select></div>'+
+   '<div class="field"><label for="fs">Status</label><select class="inp" id="fs" data-chg="fs"><option value="">Semua</option>'+stOpts.map(function(o){return '<option value="'+o[0]+'"'+sel(a.st,o[0])+'>'+o[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="field"><label for="fq">Cari nama, nomor induk, atau kode</label><input class="inp" id="fq" type="search" value="'+esc(a.q)+'" data-chg="fq"></div></div>'+
+   (list.length?'<div class="tw"><table><thead><tr><th>Kode</th><th>Pengguna</th><th>Fasilitas</th><th>Tanggal</th><th>Jam</th><th>Status</th>'+(ro?'':'<th>Aksi</th>')+'</tr></thead><tbody>'+trs+'</tbody></table></div>'+(list.length>80?'<p class="muted" style="margin-top:8px;font-size:.85rem">Menampilkan 80 dari '+list.length+' booking. Persempit dengan filter.</p>':''):
+    '<div class="empty"><p>Tidak ada booking yang cocok dengan filter.</p></div>');
+}
+
+function facilitiesView(){
+  var ro=S.user.role!=='admin',dis=ro?' disabled':'';
+  var pend=DB.bookings.filter(function(b){return b.status==='pending'}).length;
+  var cfg='<section class="card" style="margin-bottom:16px;display:grid;gap:12px"><h3>Aturan booking</h3>'+
+    '<label class="chk"><input type="checkbox" id="set-appr" data-chg="appr"'+(DB.settings.approval?' checked':'')+dis+'><span>Booking baru perlu persetujuan admin (opsional)</span></label>'+
+    '<div class="field" style="max-width:280px"><label for="set-grace">Masa tenggang check-in</label><select class="inp" id="set-grace" data-chg="grace"'+dis+'>'+[10,15,30].map(function(g){return '<option value="'+g+'"'+(grace()===g?' selected':'')+'>'+g+' menit setelah jam mulai</option>'}).join('')+'</select></div>'+
+    '<p class="muted" style="font-size:.85rem">Booking yang tidak check-in sampai batas ini kedaluwarsa dan slotnya dibuka lagi. Check-in dibuka '+CHECKIN_EARLY_MIN+' menit sebelum jam mulai.'+((pend&&!DB.settings.approval)?' Masih ada '+pend+' booking yang menunggu persetujuan.':'')+'</p></section>';
+  var cards=DB.facilities.map(function(f){
+    var affected=DB.bookings.filter(function(b){return isActive(b)&&b.facilityId===f.id&&at(b.date,b.hour+1)>new Date()&&(f.status!=='open'||f.hours.indexOf(b.hour)<0)}).length;
+    return '<section class="card fcard" data-card="'+f.id+'"><div class="top2"><h3>'+esc(f.name)+'</h3><span class="pill '+(f.status==='open'?'open':'shut')+'">'+(f.status==='open'?'Buka':'Ditutup')+'</span></div>'+
+    '<div class="field"><label for="n-'+f.id+'">Nama fasilitas</label><input class="inp" id="n-'+f.id+'" name="name" value="'+esc(f.name)+'"'+dis+'></div>'+
+    '<div class="field"><label for="s-'+f.id+'">Status</label><select class="inp" id="s-'+f.id+'" name="status"'+dis+'><option value="open"'+(f.status==='open'?' selected':'')+'>Buka</option><option value="shut"'+(f.status!=='open'?' selected':'')+'>Ditutup</option></select></div>'+
+    '<div class="field"><label for="t-'+f.id+'">Catatan untuk pengguna</label><input class="inp" id="t-'+f.id+'" name="note" value="'+esc(f.note)+'" placeholder="Contoh: lantai sedang diperbaiki sampai Jumat"'+dis+'></div>'+
+    '<div class="field"><span class="lbl">Jam operasional</span><div class="hours">'+HOURS.map(function(h){return '<button type="button" class="hr" data-act="fhour" data-h="'+h+'" aria-pressed="'+(f.hours.indexOf(h)>=0)+'"'+dis+'>'+pad(h)+'.00</button>'}).join('')+'</div></div>'+
+    (affected?'<div class="note">'+affected+' booking yang akan datang berada di jam yang tidak lagi tersedia. Ubah atau batalkan di Catatan booking.</div>':'')+
+    (ro?'':'<button class="btn primary" data-act="fsave" data-f="'+f.id+'">Simpan perubahan</button>')+'</section>';
+  }).join('');
+  return '<div class="pagehead"><div><h2>'+(ro?'Fasilitas':'Kelola fasilitas')+'</h2><p>'+(ro?'Status fasilitas dan aturan booking. Tampilan hanya baca untuk facility manager.':'Perubahan langsung terlihat oleh pengguna di halaman booking. Periksa kembali sebelum menyimpan.')+'</p></div></div>'+cfg+'<div class="fgrid">'+cards+'</div>'+
+    (ro?'':'<div class="foot"><span>Data contoh dibuat otomatis agar laporan tidak kosong.</span><button class="btn sm" data-act="askreset">Setel ulang data contoh</button></div>');
+}
+
+function modalView(){
+  var m=S.modal;if(!m)return '';
+  var b=m.id?DB.bookings.find(function(x){return x.id===m.id}):null,body='',title='';
+  var line=function(x){var f=fac(x.facilityId);return '<div class="sumrow"><span>'+esc(f?f.name:x.facilityId)+'</span><b class="num">'+esc(shortDate(x.date))+' · '+slotLabel(x.hour)+'</b></div>'};
+  var hourOpts=function(sel){return HOURS.map(function(h){return '<option value="'+h+'"'+(h===sel?' selected':'')+'>'+slotLabel(h)+'</option>'}).join('')};
+  if(m.t==='done'){
+    title=m.title;
+    body='<div>'+m.list.map(function(x){
+      var note=x.status==='pending'?'Menunggu persetujuan admin. Kamu bisa memantau statusnya di Booking saya.':(x.checkedInAt&&startMs(x)<=Date.now()?'Slot sedang berjalan, jadi kamu langsung check-in.':'Check-in dibuka '+CHECKIN_EARLY_MIN+' menit sebelum jam mulai sampai '+grace()+' menit sesudahnya.');
+      return line(x)+'<div style="padding:6px 0 4px"><span class="muted" style="font-size:.85rem">Kode booking</span> <span class="code">'+esc(x.code)+'</span></div><p class="muted" style="font-size:.85rem;padding-bottom:6px">'+esc(note)+'</p>';
+    }).join('')+'</div><div class="mact"><button class="btn" data-act="close">Tutup</button><button class="btn primary" data-act="gomine">Lihat booking saya</button></div>';
+  }else if(m.t==='cancel'&&b){
+    title='Batalkan booking?';
+    body='<div>'+line(b)+'</div><p class="muted">Slot akan dibuka lagi untuk pengguna lain dan pembatalan dicatat di laporan.</p><div class="mact"><button class="btn" data-act="close">Kembali</button><button class="btn danger" data-act="docancel" data-id="'+b.id+'">Batalkan booking</button></div>';
+  }else if(m.t==='acancel'&&b){
+    title='Batalkan booking '+esc(userName(b.userId))+'?';
+    body='<div>'+line(b)+'</div><p class="muted">Booking ditandai dibatalkan dan tetap tercatat di laporan.</p><div class="mact"><button class="btn" data-act="close">Kembali</button><button class="btn danger" data-act="doacancel" data-id="'+b.id+'">Batalkan booking</button></div>';
+  }else if(m.t==='reject'&&b){
+    title='Tolak booking '+esc(userName(b.userId))+'?';
+    body='<div>'+line(b)+'</div><p class="muted">Slot dibuka lagi dan booking ditandai Ditolak di laporan.</p><div class="mact"><button class="btn" data-act="close">Kembali</button><button class="btn danger" data-act="doreject" data-id="'+b.id+'">Tolak booking</button></div>';
+  }else if(m.t==='adel'&&b){
+    title='Hapus catatan booking?';
+    body='<div>'+line(b)+'</div><p class="muted">Catatan dihapus permanen dan tidak muncul lagi di laporan. Untuk menjaga riwayat, gunakan Batalkan.</p><div class="mact"><button class="btn" data-act="close">Kembali</button><button class="btn danger" data-act="dodel" data-id="'+b.id+'">Hapus permanen</button></div>';
+  }else if(m.t==='aedit'&&b){
+    title='Ubah waktu booking';
+    body='<form class="form" data-form="aedit" data-id="'+b.id+'"><p class="muted">'+esc(userName(b.userId))+' · '+esc(fac(b.facilityId).name)+'</p><div class="field"><label for="ed">Tanggal</label><input class="inp" id="ed" name="d" type="date" required value="'+esc(b.date)+'"></div><div class="field"><label for="eh">Jam</label><select class="inp" id="eh" name="h">'+hourOpts(b.hour)+'</select></div>'+(m.err?'<div class="err">'+esc(m.err)+'</div>':'')+'<div class="mact"><button type="button" class="btn" data-act="close">Batal</button><button class="btn primary" type="submit">Simpan</button></div></form>';
+  }else if(m.t==='aadd'){
+    title='Tambah booking';
+    var us=DB.users.filter(function(u){return u.role==='user'});
+    body='<form class="form" data-form="aadd"><div class="field"><label for="au">Pengguna</label><select class="inp" id="au" name="u">'+us.map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.name)+' ('+esc(TYPES[u.type]||'Mahasiswa')+')</option>'}).join('')+'</select></div>'+
+     '<div class="field"><label for="af">Fasilitas</label><select class="inp" id="af" name="f">'+DB.facilities.map(function(f){return '<option value="'+f.id+'">'+esc(f.name)+'</option>'}).join('')+'</select></div>'+
+     '<div class="field"><label for="ad">Tanggal</label><input class="inp" id="ad" name="d" type="date" required value="'+today0+'"></div><div class="field"><label for="ah">Jam</label><select class="inp" id="ah" name="h">'+hourOpts(null)+'</select></div>'+(m.err?'<div class="err">'+esc(m.err)+'</div>':'')+
+     '<p class="muted" style="font-size:.85rem">Booking dari admin langsung terkonfirmasi. Jika waktunya sudah lewat, dicatat sebagai sudah check-in.</p>'+
+     '<div class="mact"><button type="button" class="btn" data-act="close">Batal</button><button class="btn primary" type="submit">Tambah</button></div></form>';
+  }else if(m.t==='reset'){
+    title='Setel ulang data contoh?';
+    body='<p class="muted">Semua booking, akun baru, dan perubahan fasilitas di browser ini diganti dengan data contoh awal.</p><div class="mact"><button class="btn" data-act="close">Kembali</button><button class="btn danger" data-act="doreset">Setel ulang</button></div>';
+  }else return '';
+  return '<div class="ov" data-act="ovclose"><div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title.replace(/&[a-z#0-9]+;/g,''))+'" tabindex="-1">'+'<h3>'+title+'</h3>'+body+'</div></div>';
+}
+
+function render(){
+  sweep();
+  var sy=window.scrollY,ds=$('#dates'),dl=ds?ds.scrollLeft:0;
+  app.innerHTML=(S.user?shell():loginView())+modalView();
+  var d2=$('#dates');if(d2)d2.scrollLeft=dl;
+  window.scrollTo(0,sy);
+  if(S.focusModal){S.focusModal=false;var mo=$('.modal');if(mo){var fi=mo.querySelector('input,select')||mo;fi.focus()}}
+}
+function open(m){S.modal=m;S.focusModal=true;render()}
+
+/* ---------- actions ---------- */
+function startResched(id){
+  var b=DB.bookings.find(function(x){return x.id===id});if(!b)return;
+  if(!canChange(b)){toast('Booking ini sudah dimulai atau sudah check-in, jadi tidak bisa diubah.',true);return}
+  S.resched=id;S.fac=b.facilityId;S.date=(b.date>=today0&&b.date<=iso(new Date(Date.now()+(WINDOW_DAYS-1)*86400000)))?b.date:today0;S.sel=new Set();S.tab='book';render();window.scrollTo(0,0);
+}
+function act(a,el,ev){
+  var id=el.dataset.id,v=el.dataset.v;
+  var ADMIN_ONLY={aadd:1,aedit:1,acancel:1,adel:1,doacancel:1,dodel:1,fhour:1,fsave:1,askreset:1,doreset:1,approve:1,reject:1,doreject:1,acheckin:1,showpending:1};
+  if(ADMIN_ONLY[a]&&(!S.user||S.user.role!=='admin'))return;
+  switch(a){
+    case 'auth':S.auth=v;S.err='';render();break;
+    case 'demo':S.lastU=el.dataset.u;S.err='';render();var p=$('#lp');if(p){p.value=el.dataset.p;p.focus()}break;
+    case 'logout':ls('set',SKEY,null);S.user=null;S.tab=null;S.sel=new Set();S.resched=null;S.err='';S.modal=null;S.reg=null;render();break;
+    case 'tab':S.tab=v;S.modal=null;if(v!=='book'){S.resched=null;S.sel=new Set()}render();window.scrollTo(0,0);break;
+    case 'fac':S.fac=v;S.sel=new Set();render();break;
+    case 'date':S.date=v;S.sel=new Set();render();break;
+    case 'slot':var h=Number(el.dataset.h);if(S.resched)S.sel=new Set([h]);else if(S.sel.has(h))S.sel.delete(h);else S.sel.add(h);render();break;
+    case 'confirm':confirmBooking();break;
+    case 'stopresched':S.resched=null;S.sel=new Set();render();break;
+    case 'hf':S.hf=v;render();break;
+    case 'resched':startResched(id);break;
+    case 'askcancel':var b=DB.bookings.find(function(x){return x.id===id});if(!b||b.userId!==S.user.id)break;if(!canChange(b)){toast('Booking ini sudah dimulai atau sudah check-in, jadi tidak bisa dibatalkan.',true)}else open({t:'cancel',id:id});break;
+    case 'docancel':var c=DB.bookings.find(function(x){return x.id===id});if(c&&S.user&&c.userId===S.user.id&&canChange(c)){c.status='cancelled';c.cancelledAt=Date.now();save();S.modal=null;render();toast('Booking dibatalkan. Slot kembali tersedia.')}else{S.modal=null;render();toast('Booking tidak bisa dibatalkan lagi.',true)}break;
+    case 'checkin':var cb=DB.bookings.find(function(x){return x.id===id});if(!cb||!S.user||cb.userId!==S.user.id)break;
+      if(!canCheckin(cb)){toast(Date.now()<startMs(cb)?'Check-in dibuka '+CHECKIN_EARLY_MIN+' menit sebelum jam mulai.':'Batas check-in sudah lewat.',true);render();break}
+      cb.checkedInAt=Date.now();save();render();toast('Check-in berhasil. Selamat bermain.');break;
+    case 'acheckin':var ac=DB.bookings.find(function(x){return x.id===id});if(!ac)break;
+      if(!canCheckin(ac)){toast('Check-in hanya bisa dalam jendela waktu booking.',true);render();break}
+      ac.checkedInAt=Date.now();save();render();toast('Check-in dicatat untuk '+userName(ac.userId)+'.');break;
+    case 'approve':var ap=DB.bookings.find(function(x){return x.id===id});if(ap&&ap.status==='pending'){ap.status='booked';ap.approvedAt=Date.now();save();render();toast('Booking disetujui.')}break;
+    case 'reject':open({t:'reject',id:id});break;
+    case 'doreject':var rj=DB.bookings.find(function(x){return x.id===id});if(rj&&rj.status==='pending'){rj.status='rejected';rj.auto=false;rj.rejectedAt=Date.now();save()}S.modal=null;render();toast('Booking ditolak. Slot dibuka lagi.');break;
+    case 'showpending':S.af.st='pending';render();break;
+    case 'gomine':S.modal=null;S.tab='mine';S.hf='up';S.sel=new Set();S.resched=null;render();window.scrollTo(0,0);break;
+    case 'close':S.modal=null;render();break;
+    case 'ovclose':if(el===ev.target){S.modal=null;render()}break;
+    case 'rm':S.rm=v;render();break;
+    case 'aadd':open({t:'aadd'});break;
+    case 'aedit':open({t:'aedit',id:id});break;
+    case 'acancel':open({t:'acancel',id:id});break;
+    case 'adel':open({t:'adel',id:id});break;
+    case 'doacancel':var d=DB.bookings.find(function(x){return x.id===id});if(d){d.status='cancelled';d.cancelledAt=Date.now();save()}S.modal=null;render();toast('Booking dibatalkan.');break;
+    case 'dodel':DB.bookings=DB.bookings.filter(function(x){return x.id!==id});save();S.modal=null;render();toast('Catatan booking dihapus.');break;
+    case 'fhour':var on=el.getAttribute('aria-pressed')==='true';el.setAttribute('aria-pressed',String(!on));break;
+    case 'fsave':saveFacility(el.dataset.f);break;
+    case 'askreset':open({t:'reset'});break;
+    case 'doreset':DB=seedData();save();S.modal=null;render();toast('Data contoh dipulihkan.');break;
+  }
+}
+function confirmBooking(){
+  var u=S.user,hrs=Array.from(S.sel).sort(function(a,b){return a-b});if(!hrs.length)return;
+  var r=S.resched?DB.bookings.find(function(b){return b.id===S.resched}):null,appr=!!DB.settings.approval;
+  if(r&&!canChange(r)){toast('Booking ini sudah dimulai atau sudah check-in, jadi tidak bisa diubah.',true);return}
+  for(var i=0;i<hrs.length;i++){var e=validate(u.id,S.fac,S.date,hrs[i],r?r.id:null);if(e){toast(slotLabel(hrs[i])+': '+e,true);render();return}}
+  if(r){
+    r.date=S.date;r.hour=hrs[0];
+    if(appr&&r.status==='booked')r.status='pending';
+    save();S.resched=null;S.sel=new Set();
+    open({t:'done',title:r.status==='pending'?'Perubahan menunggu persetujuan':'Jadwal diperbarui',list:[r]});return;
+  }
+  var now=Date.now();
+  var made=hrs.map(function(h){return {id:uid(),code:mkcode(),userId:u.id,facilityId:S.fac,date:S.date,hour:h,status:appr?'pending':'booked',createdAt:now,cancelledAt:null,checkedInAt:at(S.date,h).getTime()<=now?now:null}});
+  DB.bookings=DB.bookings.concat(made);save();S.sel=new Set();open({t:'done',title:appr?'Booking diajukan':'Booking berhasil',list:made});
+}
+function saveFacility(id){
+  var card=$('[data-card="'+id+'"]'),f=fac(id);if(!card||!f)return;
+  var name=card.querySelector('[name=name]').value.trim();
+  if(!name){toast('Nama fasilitas tidak boleh kosong.',true);return}
+  var hours=Array.from(card.querySelectorAll('.hr')).filter(function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return Number(x.dataset.h)});
+  f.name=name;f.status=card.querySelector('[name=status]').value==='open'?'open':'shut';f.note=card.querySelector('[name=note]').value.trim();f.hours=hours;
+  save();render();toast(f.name+' diperbarui. Pengguna langsung melihat perubahan ini.');
+}
+function chg(k,el){
+  if(k==='appr'||k==='grace'){
+    if(!S.user||S.user.role!=='admin')return;
+    if(k==='appr')DB.settings.approval=!!el.checked;else DB.settings.grace=Number(el.value)||15;
+    save();render();
+    toast(k==='appr'?(DB.settings.approval?'Persetujuan admin aktif untuk booking baru.':'Persetujuan admin dimatikan. Booking baru langsung terkonfirmasi.'):'Masa tenggang check-in: '+DB.settings.grace+' menit.');
+    return;
+  }
+  var v=el.value;
+  if(k==='rval'){if(S.rm==='day')S.rv=v||today0;else S.rmo=v||today0.slice(0,7)}
+  else S.af[{fd:'date',ff:'fac',fs:'st',fq:'q'}[k]]=v;
+  var id=el.id,pos=el.selectionStart;render();
+  var n=document.getElementById(id);if(n&&k==='fq'){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
+}
+function form(name,f){
+  var x=f.elements;
+  if(name==='login'){
+    var id=x.u.value.trim().toLowerCase(),pw=x.p.value;
+    S.lastU=x.u.value.trim();
+    var u=DB.users.find(function(z){return z.id===id&&z.password===pw&&z.role==='user'});
+    if(u){ls('set',SKEY,JSON.stringify({id:u.id}));S.user=u;S.err='';S.tab=null;render();return}
+    var btn=f.querySelector('button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Memeriksa...'}
+    adminLogin(id,pw).then(function(a){
+      if(a.ok){ls('set',SKEY,JSON.stringify({id:a.user.id,name:a.user.name,r:'a',role:a.user.role}));S.user=a.user;S.err='';S.tab=null;render();return}
+      S.err=a.msg||'Username atau kata sandi salah.';render();
+    });
+  }else if(name==='register'){
+    var uid2=x.u.value.trim().toLowerCase(),nm=x.n.value.trim(),tp=x.t.value,num=x.i.value.trim(),pwd=x.p.value;
+    S.reg={n:nm,t:tp,i:num,u:x.u.value.trim()};
+    if(!TYPES[tp]){S.err='Pilih jenis pengguna.';render();return}
+    if(!/^[A-Za-z0-9.\/-]{4,20}$/.test(num)){S.err='Nomor induk 4 sampai 20 karakter: huruf, angka, titik, garis miring, atau strip.';render();return}
+    if(!/^[a-z0-9._-]{3,}$/.test(uid2)){S.err='Username hanya huruf, angka, titik, garis bawah atau strip (minimal 3 karakter).';render();return}
+    if(DB.users.some(function(z){return z.idNumber&&z.idNumber.toLowerCase()===num.toLowerCase()})){S.err='Nomor induk sudah terdaftar. Masuk dengan akun yang ada.';render();return}
+    adminExists(uid2).then(function(taken){
+      if(taken||DB.users.some(function(z){return z.id===uid2})){S.err='Username sudah dipakai. Pilih yang lain.';render();return}
+      var nu={id:uid2,name:nm,password:pwd,role:'user',type:tp,idNumber:num};DB.users.push(nu);save();ls('set',SKEY,JSON.stringify({id:nu.id}));S.user=nu;S.err='';S.reg=null;S.tab=null;render();toast('Akun dibuat. Selamat datang, '+nm+'.');
+    });
+  }else if(name==='aedit'){
+    if(!S.user||S.user.role!=='admin')return;
+    var b=DB.bookings.find(function(z){return z.id===f.dataset.id}),d=x.d.value,h=Number(x.h.value);
+    if(!b||!isActive(b)){S.modal=null;render();return}
+    var e=validate(b.userId,b.facilityId,d,h,b.id,true);
+    if(e){S.modal.err=e;S.focusModal=false;render();return}
+    b.date=d;b.hour=h;
+    b.checkedInAt=(expireMs(b)<=Date.now())?startMs(b):null;
+    save();S.modal=null;render();toast('Waktu booking diubah.');
+  }else if(name==='aadd'){
+    if(!S.user||S.user.role!=='admin')return;
+    var uu=x.u.value,ff=x.f.value,dd=x.d.value,hh=Number(x.h.value),e2=validate(uu,ff,dd,hh,null,true);
+    if(e2){S.modal.err=e2;S.focusModal=false;render();return}
+    var nb={id:uid(),code:mkcode(),userId:uu,facilityId:ff,date:dd,hour:hh,status:'booked',createdAt:Date.now(),cancelledAt:null,checkedInAt:null};
+    if(expireMs(nb)<=Date.now())nb.checkedInAt=startMs(nb);
+    DB.bookings.push(nb);save();S.modal=null;render();toast('Booking ditambahkan.');
+  }
+}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el||el.disabled)return;act(el.dataset.act,el,e)});
+document.addEventListener('change',function(e){var el=e.target.closest('[data-chg]');if(el&&el.dataset.chg!=='fq')chg(el.dataset.chg,el)});
+document.addEventListener('input',function(e){var el=e.target.closest('[data-chg="fq"]');if(el)chg('fq',el)});
+document.addEventListener('submit',function(e){var f=e.target.closest('form[data-form]');if(f){e.preventDefault();form(f.dataset.form,f)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.modal){S.modal=null;render()}});
+sweep();render();revalidateAdmin();
+setInterval(function(){
+  if(!S.user||S.modal)return;
+  var ae=document.activeElement,tg=ae&&ae.tagName;
+  if(tg==='INPUT'||tg==='SELECT')return;
+  if(sweep())render();
+},30000);
+})();
+</script>
+
+</body></html>
